@@ -152,14 +152,27 @@
   @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>
+<style>
+/* Loading splash (the Proview standard): only the 72px app icon, centred on the page, until the sign-in state is known. */
+.pv-splash{display:none}
+body.pv-booting .pv-splash{position:fixed;inset:0;display:grid;place-items:center;background:#f4f3ef;z-index:2147483000}
+body.pv-booting>:not(.pv-splash){visibility:hidden!important}
+.pv-splash .pv-splash-icon{width:72px;height:72px;border-radius:22%;background:url(icons/dashboard.svg) center/contain no-repeat;opacity:.9;animation:pvsplash 1.2s ease-in-out infinite}
+@keyframes pvsplash{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.pv-splash .pv-splash-icon{animation:none}}
+</style>
 </head>
-<body>
+<body class="pv-booting">
+<div class="pv-splash" role="status" aria-label="Loading Proview dashboard"><div class="pv-splash-icon"></div></div>
+<script>window.pvSplashDone=function(){document.body.classList.remove("pv-booting")};setTimeout(window.pvSplashDone,10000);</script>
 <header class="top"><div class="in"><div class="brand"><img src="icons/dashboard.svg" alt=""><span class="wordmark">PROVIEW<span> DASHBOARD</span></span></div><div class="acct" id="acct"></div></div></header>
 <main>
   <div class="brand"><img src="icons/dashboard.svg" alt=""><span class="wordmark">PROVIEW<span> DASHBOARD</span></span></div>
   <div class="card" id="view" aria-live="polite"><p><span class="spin" aria-hidden="true"></span>Loading…</p></div>
   <p class="foot">One login for all your Proview apps.</p>
 </main>
+
+<script>new MutationObserver(function(m,o){o.disconnect();window.pvSplashDone()}).observe(document.getElementById("view"),{childList:true,subtree:true});</script>
 
 <script type="module">
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
